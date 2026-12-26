@@ -19,15 +19,44 @@
           "samples": []
         },
         {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "ResetChatIntent",
+          "slots": [],
+          "samples": [
+            "start over",
+            "new conversation",
+            "new chat",
+            "start a new chat",
+            "start a new conversation",
+            "reset chat",
+            "reset conversation",
+            "clear history",
+            "clear conversation",
+            "forget everything"
+          ]
+        },
+        {
+          "name": "ChatIntent",
           "slots": [
             {
               "name": "query",
-              "type": "AMAZON.Person"
+              "type": "AMAZON.SearchQuery"
             }
           ],
-          "name": "ChatIntent",
           "samples": [
-            "{query}"
+            "ask {query}",
+            "ask gemini {query}",
+            "tell me {query}",
+            "answer {query}",
+            "explain {query}",
+            "gemini {query}",
+            "question {query}",
+            "search {query}",
+            "search for {query}",
+            "say {query}"
           ]
         }
       ],

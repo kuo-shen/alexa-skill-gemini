@@ -1,36 +1,55 @@
 # Alexa Skill - Chat with Gemini
-### Alexa Skill Template to Integrate Google Gemini on Alexa Devices
 
-**Credit to [Scintilla Hub](https://www.youtube.com/@scintillahub)**
+Alexa-hosted Python Custom Skill integrating Amazon Alexa with the **Google Gemini REST API** (`gemini-3.8-flash` by default).
+
+**Credit to [Scintilla Hub](https://www.youtube.com/@scintillahub)** for the original template.
+
+## Features
+
+* **Per-session multi-turn chat:** Conversation history is stored in Alexa `session_attributes` (isolated per session, cold-start safe, automatically capped in turns and bytes).
+* **Voice-optimized Gemini config:** Uses `systemInstruction` (zero-latency launch), `gemini-3.8-flash` with `thinkingLevel: "low"`, bounded `maxOutputTokens`, and a 6.5s timeout to stay within Alexa's ~8-second deadline.
+* **Safe Alexa speech output:** Strips Markdown formatting, caps spoken length, and XML-escapes reserved SSML characters (`&`, `<`, `>`).
+* **Open-ended `AMAZON.SearchQuery` input:** Supports starter phrases (`ask`, `tell me`, `explain`, `answer`, `gemini`, `search`, etc.), `ResetChatIntent` (`"start over"`), plus full `Help`, `Fallback`, `Cancel`/`Stop`, and `SessionEndedRequest` handling.
+* **Optional Google Search grounding:** Toggle live web grounding via `ENABLE_GOOGLE_SEARCH=true`.
 
 ## Requirements
-* With a Google account, generate an authentication key at [Google AI Developer](https://ai.google.dev/). Copy and save the key, it will only be visible at the time of creation.
-* Create an account at [Amazon](https://www.amazon.com/ap/signin?openid.pape.preferred_auth_policies=Singlefactor&clientContext=132-2293245-7926858&openid.pape.max_auth_age=7200000&openid.return_to=https%3A%2F%2Fdeveloper.amazon.com%2Falexa%2Fconsole%2Fask&openid.identity=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0%2Fidentifier_select&openid.assoc_handle=amzn_dante_us&openid.mode=checkid_setup&marketPlaceId=ATVPDKIKX0DER&openid.claimed_id=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0%2Fidentifier_select&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0&) and log into _Alexa Developer Console_.
-## Creating the Alexa Skill
-Create an Alexa-hosted Skill (Python) on Alexa: (_Create Skill_)
 
-1. Name your Skill: Choose a name of your choice, e.g., Chat with Gemini
-2. Choose a primary locale, e.g., Portuguese (BR)
-3. Click _Next_. In Experience Type, select: Other > Custom > _Alexa-hosted (Python)_
-4. _Hosting region_: You can leave the default _US East (N. Virginia)_
-5. In _Templates_: Click _Import Skill_
-6. Enter the repository address: https://github.com/WandLZhang/alexa-skill-gemini.git and confirm.
+* A Google AI Studio API key from [Google AI Studio](https://aistudio.google.com/apikey).
+* An Amazon Developer account with access to the [Alexa Developer Console](https://developer.amazon.com/alexa/console/ask).
+
+## Creating the Alexa Skill
+
+1. Open the Alexa Developer Console and click **Create Skill**.
+2. Name your skill (for example, `Chat with Gemini`) and select **English (US)** as the primary locale.
+3. Choose **Other > Custom > Alexa-hosted (Python)**.
+4. Leave the default hosting region (**US East (N. Virginia)**) or pick your preferred region.
+5. Under **Templates**, choose **Import Skill**, enter this repository URL, and confirm. *(Note: the placeholder Lambda ARNs in `skill.json` are replaced automatically with your own Alexa-hosted Lambda endpoints during import.)*
 
 ## Configuring the Skill
-When you finish importing _Invocations_ > _Skill Invocation Name_:
-1. Edit _Skill Invocation Name_. This will be the invoking command for your skill. Pay attention to word requirements and restrictions.
-2. Click _Save_
-3. Build the Skill by clicking _Build Skill_. When finished, go to the tab **Code**
-4. Create a file inside the Lambda folder called _.env_ and add the line, adding the generated API key:
-   ```shell
-   GOOGLE_API_KEY=SuaApiKeyGoogleAI
-   ```
-5. Click _Save_ and then click _Deploy_
-   
-## Test the Skill
-When _deploy_ finishes, go to the tab **Test**:
-1. In _Skill testing is enabled in_, turn it from _Off_ to _Development_
-2. To use voice commands, accept the website's request to use the microphone, and to speak, click and hold the mic icon, and release to send
-3. Use the configured activation command to start the Skill, and you're ready to interact with Gemini via Alexa!
 
-The Skill will now be available on all Alexa devices linked to your account.
+1. Under **Invocations > Skill Invocation Name**, confirm or customize the invocation phrase (default: `chat with gemini`), then click **Save** and **Build Skill**.
+2. Open the **Code** tab and create `lambda/.env` using `lambda/.env.example` as a template:
+   ```shell
+   GOOGLE_API_KEY=your_google_api_key_here
+   ```
+3. Optionally customize `GEMINI_MODEL`, `GEMINI_THINKING_LEVEL`, `ENABLE_GOOGLE_SEARCH`, or `SYSTEM_PROMPT` in `lambda/.env`.
+4. Click **Save**, then **Deploy**.
+
+## Using & Testing on Alexa
+
+1. Open the **Test** tab and switch testing from **Off** to **Development**.
+2. Launch the skill: *"Alexa, open chat with gemini"*.
+3. Ask questions using a starter phrase:
+   * *"Ask why is the sky blue"*
+   * *"Tell me a quick pasta recipe"*
+   * *"Explain how solar panels work"*
+4. Say *"start over"* or *"new conversation"* to clear chat history, *"help"* for instructions, or *"stop"* to exit.
+
+## Running Unit Tests Locally
+
+```shell
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r lambda/requirements.txt pytest
+pytest
+```

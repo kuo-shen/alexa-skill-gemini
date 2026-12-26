@@ -1,0 +1,20 @@
+# Secrets and local environment files
+.env
+lambda/.env
+.env.*
+!.env.example
+!lambda/.env.example
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+
+# Virtual environments
+.venv/
+venv/
+
+# OS metadata
+.DS_Store
